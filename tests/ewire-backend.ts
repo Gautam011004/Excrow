@@ -51,8 +51,7 @@ describe("ewire-backend", () => {
     const tx = await program.methods.withdraw().accounts({
       vault: newAccount.publicKey,
       client: client.publicKey
-    }).signers([newAccount]).
-      rpc();
+    }).rpc();
     console.log("Your transaction signature", tx);
     const balance = await provider.connection.getBalance(client.publicKey);
     assert(balance > 5)

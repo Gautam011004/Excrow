@@ -30,15 +30,8 @@ pub mod ewire_backend {
         let vault = ctx.accounts.vault.to_account_info();
         let client = ctx.accounts.client.to_account_info();
         let balance = vault.lamports();
-        let sys_program = ctx.accounts.system_program.to_account_info();
-        let cpi = CpiContext::new(
-            sys_program,
-            system_program::Transfer{
-                from: vault,
-                to: client
-            },
-        );
-        system_program::transfer(cpi, balance)?;
+        **vault.try_borrow_mut_lamports()? -= balance;
+        **client.try_borrow_mut_lamports()? += balance;
         Ok(())
     }
 }
@@ -69,7 +62,7 @@ pub struct Deposit<'info> {
 #[derive(Accounts)]
 pub struct Withdraw<'info> {
     #[account(mut)]
-    pub vault: Signer<'info>,
+    pub vault: Account<'info, Vault>,
     #[account(mut)]
     pub client: SystemAccount<'info>,
     pub system_program: Program<'info, System>
